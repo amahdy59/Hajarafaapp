@@ -141,7 +141,7 @@ export function FilterPanel({
                 {[...Array(5)].map((_, i) => (
                   <span key={i} className={`text-sm ${i < r ? "text-amber-400" : "text-muted-foreground"}`}>★</span>
                 ))}
-                <span className="text-xs text-muted-foreground ms-1">& up</span>
+                <span className="text-xs text-muted-foreground ms-1">{t.andUp}</span>
               </div>
             </label>
           ))}
@@ -233,7 +233,8 @@ export function Products() {
         p.name.toLowerCase().includes(q) ||
         (p.nameAr && p.nameAr.toLowerCase().includes(q)) ||
         p.category.toLowerCase().includes(q) ||
-        p.description.toLowerCase().includes(q)
+        p.description.toLowerCase().includes(q) ||
+        (p.descriptionAr && p.descriptionAr.toLowerCase().includes(q))
       );
     }
 
@@ -311,7 +312,7 @@ export function Products() {
                     type="text"
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    placeholder={isRTL ? "بحث عن منتج..." : "Search products..."}
+                    placeholder={t.searchProducts}
                     className={`w-full h-11 ${isRTL ? "pr-10 pl-10" : "pl-10 pr-10"} bg-brand-peach/40 dark:bg-zinc-800/80 border border-brand-terracotta/20 rounded-xl text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-terracotta focus:ring-1 focus:ring-brand-terracotta/20 transition-all text-sm font-semibold`}
                   />
                   {searchQuery && (
@@ -362,13 +363,14 @@ export function Products() {
                       type="text"
                       value={searchQuery}
                       onChange={e => setSearchQuery(e.target.value)}
-                      placeholder={isRTL ? "بحث عن منتج..." : "Search products..."}
+                      placeholder={t.searchProducts}
                       className={`w-full h-11 ${isRTL ? "pr-10 pl-10" : "pl-10 pr-10"} bg-brand-peach/40 dark:bg-zinc-800/80 border border-brand-terracotta/20 rounded-xl text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-terracotta focus:ring-1 focus:ring-brand-terracotta/20 transition-all text-sm font-semibold`}
                     />
                     {searchQuery && (
                       <button 
                         onClick={() => setSearchQuery("")} 
                         className={`absolute ${isRTL ? "left-3" : "right-3"} top-1/2 -translate-y-1/2 w-5 h-5 bg-muted rounded-full flex items-center justify-center hover:bg-border transition-colors`}
+                        aria-label={isRTL ? "مسح البحث" : "Clear search"}
                       >
                         <X size={11} className="text-muted-foreground" />
                       </button>
@@ -516,7 +518,7 @@ export function Products() {
               <div className="p-4 flex flex-col gap-6 flex-1 overflow-y-auto">
                 {/* Sort By section (mobile only, since it's hidden on the main toolbar on mobile) */}
                 <div className="flex flex-col gap-2">
-                  <span className="eyebrow px-1">{isRTL ? "ترتيب حسب" : "Sort By"}</span>
+                  <span className="eyebrow px-1">{t.sortBy}</span>
                   <div className="bg-muted/50 rounded-md overflow-hidden border border-border p-3 space-y-2.5">
                     {sortOptions.map(opt => (
                       <label key={opt.value} className="flex items-center gap-2.5 cursor-pointer text-foreground/80 select-none text-sm font-medium">

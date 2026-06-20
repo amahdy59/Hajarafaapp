@@ -2,12 +2,42 @@ import { memo } from "react";
 import { Heart, Plus, Leaf } from "lucide-react";
 import { Link } from "react-router";
 import { Product } from "../data/products";
+import { categories, categoryMapping } from "../data/categories";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import { useAppSettings } from "../context/AppSettingsContext";
 import { toast } from "sonner";
 import { motion } from "motion/react";
 import { Button } from "./ui/Button";
+
+const getLocalizedWeight = (weight: string, isRTL: boolean) => {
+  if (!isRTL) return weight;
+  
+  const toArabicDigits = (str: string) => {
+    const englishDigits = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+    const arabicDigits = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+    return str.split("").map(char => {
+      const idx = englishDigits.indexOf(char);
+      return idx !== -1 ? arabicDigits[idx] : char;
+    }).join("");
+  };
+
+  let localized = weight;
+  localized = localized.replace(/\bg\b/gi, "جم");
+  localized = localized.replace(/\bml\b/gi, "مل");
+  localized = localized.replace(/\bl\b/gi, "لتر");
+  localized = localized.replace(/Pack of (\d+)/gi, (_, num) => `عبوة من ${num}`);
+  
+  return toArabicDigits(localized);
+};
+
+const getLocalizedCategory = (product: Product, isRTL: boolean) => {
+  const parentSlug = categoryMapping[product.categorySlug] || product.categorySlug;
+  const parentCategory = categories.find(c => c.slug === parentSlug);
+  return parentCategory
+    ? (isRTL && parentCategory.nameAr ? parentCategory.nameAr : parentCategory.name)
+    : product.category;
+};
 
 
 interface ProductCardProps {
@@ -40,7 +70,7 @@ export const ProductCard = memo(function ProductCard({ product, view = "grid" }:
   const onAdd = (e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
     addToCart(product);
-    toast.success(`${product.name} • ${t.currency} ${product.price.toFixed(2)}`);
+    toast.success(`${isRTL && product.nameAr ? product.nameAr : product.name} • ${t.currency} ${product.price.toFixed(2)}`);
   };
 
   const onWish = (e: React.MouseEvent) => {
@@ -63,13 +93,13 @@ export const ProductCard = memo(function ProductCard({ product, view = "grid" }:
             <div className="flex flex-col gap-1">
               {product.isOrganic && (
                 <span className="inline-flex items-center gap-1 text-brand-forest dark:text-brand-sage-dark eyebrow" style={{ fontSize: "9px" }}>
-                  <Leaf size={9} /> {isRTL ? "عضوي" : "Organic"}
+                  <Leaf size={9} /> {t.organic}
                 </span>
               )}
               <h3 className="text-foreground font-semibold group-hover:text-brand-terracotta transition-colors line-clamp-2" style={{ fontSize: "0.95rem", lineHeight: 1.3 }}>
                 {isRTL && product.nameAr ? product.nameAr : product.name}
               </h3>
-              <span className="text-brand-ink-soft text-xs font-medium">{product.weight || product.category}</span>
+              <span className="text-brand-ink-soft text-xs font-medium">{product.weight ? getLocalizedWeight(product.weight, isRTL) : getLocalizedCategory(product, isRTL)}</span>
             </div>
             <div className="flex items-center justify-between mt-2">
               <span className="text-brand-forest font-bold" style={{ fontSize: "1.05rem" }}>{price}</span>
@@ -79,14 +109,14 @@ export const ProductCard = memo(function ProductCard({ product, view = "grid" }:
                 className="h-11 text-xs font-semibold rounded-xl"
                 leftIcon={<Plus size={13} className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
               >
-                {isRTL ? "أضف" : "Add"}
+                {t.add}
               </Button>
             </div>
           </div>
           <div className="relative w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 rounded-xl overflow-hidden product-media-surface flex items-center justify-center border border-border/40 p-1 sm:p-1.5">
             <img 
               src={product.image} 
-              alt={product.name} 
+              alt={isRTL && product.nameAr ? product.nameAr : product.name} 
               className="w-[93%] h-[93%] object-contain mix-blend-multiply dark:mix-blend-normal transition-transform duration-500 group-hover:-translate-y-1" 
               loading="lazy" 
             />
@@ -107,7 +137,7 @@ export const ProductCard = memo(function ProductCard({ product, view = "grid" }:
         <div className="relative aspect-[1.1] sm:aspect-square product-media-surface overflow-hidden flex items-center justify-center p-1 sm:p-1.5 border-b-0 sm:border-b border-border/20">
           <img
             src={product.image}
-            alt={product.name}
+            alt={isRTL && product.nameAr ? product.nameAr : product.name}
             className="w-full h-full object-contain p-2.5 sm:p-3 mix-blend-multiply dark:mix-blend-normal transition-transform duration-500 group-hover:-translate-y-1"
             loading="lazy"
           />
@@ -123,7 +153,7 @@ export const ProductCard = memo(function ProductCard({ product, view = "grid" }:
 
           <motion.button
             onClick={onWish}
-            aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+            aria-label={wishlisted ? `${t.removedFromWishlist}: ${isRTL && product.nameAr ? product.nameAr : product.name}` : `${t.addedToWishlist}: ${isRTL && product.nameAr ? product.nameAr : product.name}`}
             aria-pressed={wishlisted}
             whileHover={{ scale: 1.04 }}
             whileTap={{ scale: 0.96 }}
@@ -147,7 +177,7 @@ export const ProductCard = memo(function ProductCard({ product, view = "grid" }:
               {isRTL && product.nameAr ? product.nameAr : product.name}
             </h3>
             <span className="text-brand-ink-soft text-[11px] sm:text-xs font-medium">
-              {product.weight || product.category}
+              {product.weight ? getLocalizedWeight(product.weight, isRTL) : getLocalizedCategory(product, isRTL)}
             </span>
             <span className="text-brand-forest font-bold text-sm sm:text-base mt-0.5">
               {price}
@@ -162,7 +192,7 @@ export const ProductCard = memo(function ProductCard({ product, view = "grid" }:
               className="h-11 text-xs font-semibold rounded-xl"
               leftIcon={<Plus size={13} />}
             >
-              {isRTL ? "أضف" : "Add"}
+              {t.add}
             </Button>
           </div>
         </div>

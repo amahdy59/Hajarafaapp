@@ -8,6 +8,27 @@ import { toast } from "sonner";
 import { Button } from "../components/ui/Button";
 import { DELIVERY_NOTICE } from "../config/contact";
 
+const getLocalizedWeight = (weight: string, isRTL: boolean) => {
+  if (!isRTL) return weight;
+  
+  const toArabicDigits = (str: string) => {
+    const englishDigits = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+    const arabicDigits = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+    return str.split("").map(char => {
+      const idx = englishDigits.indexOf(char);
+      return idx !== -1 ? arabicDigits[idx] : char;
+    }).join("");
+  };
+
+  let localized = weight;
+  localized = localized.replace(/\bg\b/gi, "جم");
+  localized = localized.replace(/\bml\b/gi, "مل");
+  localized = localized.replace(/\bl\b/gi, "لتر");
+  localized = localized.replace(/Pack of (\d+)/gi, (_, num) => `عبوة من ${num}`);
+  
+  return toArabicDigits(localized);
+};
+
 
 type Step = "shipping" | "payment" | "confirmation";
 
@@ -402,14 +423,14 @@ export function Checkout() {
                 {items.map(item => (
                   <div key={item.product.id} className="flex items-center gap-3">
                     <div className="relative w-12 h-12 rounded-xl overflow-hidden product-media-surface flex-shrink-0 flex items-center justify-center p-1">
-                      <img src={item.product.image} alt={item.product.name} className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal" />
+                      <img src={item.product.image} alt={isRTL && item.product.nameAr ? item.product.nameAr : item.product.name} className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal" />
                       <span className="absolute -top-1 -end-1 w-5 h-5 bg-brand-terracotta text-white rounded-full flex items-center justify-center" style={{ fontSize: "0.65rem" }}>
                         {item.quantity}
                       </span>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-foreground line-clamp-1" style={{ fontSize: "0.8rem" }}>{item.product.name}</p>
-                      <p className="text-muted-foreground" style={{ fontSize: "0.72rem" }}>{item.product.weight}</p>
+                      <p className="text-foreground line-clamp-1" style={{ fontSize: "0.8rem" }}>{isRTL && item.product.nameAr ? item.product.nameAr : item.product.name}</p>
+                      <p className="text-muted-foreground" style={{ fontSize: "0.72rem" }}>{getLocalizedWeight(item.product.weight, isRTL)}</p>
                     </div>
                     <span className="text-foreground" style={{ fontSize: "0.8rem" }}>
                       {t.currency} {(item.product.price * item.quantity).toFixed(2)}

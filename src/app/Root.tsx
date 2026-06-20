@@ -5,6 +5,7 @@ import { Header } from "./components/Header";
 import { BottomNav } from "./components/BottomNav";
 import { CartDrawer } from "./components/CartDrawer";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { useAppSettings } from "./context/AppSettingsContext";
 import logoImg from "../assets/logo.webp";
 import { Footer } from "./components/Footer";
 
@@ -42,6 +43,7 @@ const PageLoader = () => (
 
 export function Root() {
   const location = useLocation();
+  const { isRTL } = useAppSettings();
   const isCheckout = location.pathname === "/checkout";
   const hasCategoryRail = location.pathname === "/" || location.pathname.startsWith("/category/") || location.pathname === "/products";
   const mainPadding = hasCategoryRail ? "pt-16 sm:pt-[108px]" : "pt-16";
@@ -95,7 +97,7 @@ export function Root() {
                 <img src={logoImg} alt="Haj Arafa" className="h-8 w-auto object-contain" />
               </div>
               <span className="text-muted-foreground flex items-center gap-1" style={{ fontSize: "0.8rem" }}>
-                🔒 Secure Checkout
+                {isRTL ? "🔒 دفع آمن" : "🔒 Secure Checkout"}
               </span>
             </div>
           </div>

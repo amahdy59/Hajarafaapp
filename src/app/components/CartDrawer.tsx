@@ -7,6 +7,27 @@ import { Link, useNavigate } from "react-router";
 import { Button } from "./ui/Button";
 import { DELIVERY_NOTICE } from "../config/contact";
 
+const getLocalizedWeight = (weight: string, isRTL: boolean) => {
+  if (!isRTL) return weight;
+  
+  const toArabicDigits = (str: string) => {
+    const englishDigits = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+    const arabicDigits = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+    return str.split("").map(char => {
+      const idx = englishDigits.indexOf(char);
+      return idx !== -1 ? arabicDigits[idx] : char;
+    }).join("");
+  };
+
+  let localized = weight;
+  localized = localized.replace(/\bg\b/gi, "جم");
+  localized = localized.replace(/\bml\b/gi, "مل");
+  localized = localized.replace(/\bl\b/gi, "لتر");
+  localized = localized.replace(/Pack of (\d+)/gi, (_, num) => `عبوة من ${num}`);
+  
+  return toArabicDigits(localized);
+};
+
 
 const THRESHOLD = 500;
 
@@ -98,9 +119,9 @@ export function CartDrawer() {
                     >
                       <div className="flex-1 min-w-0">
                         <p className="text-foreground line-clamp-2 mb-0.5" style={{ fontSize: "0.875rem" }}>
-                          {item.product.name}
+                          {isRTL && item.product.nameAr ? item.product.nameAr : item.product.name}
                         </p>
-                        <p className="text-muted-foreground" style={{ fontSize: "0.75rem" }}>{item.product.weight}</p>
+                        <p className="text-muted-foreground" style={{ fontSize: "0.75rem" }}>{getLocalizedWeight(item.product.weight, isRTL)}</p>
                         <div className="flex items-center justify-between mt-2">
                           <span className="text-brand-terracotta" style={{ fontSize: "0.875rem" }}>
                             {t.currency} {(item.product.price * item.quantity).toFixed(2)}
@@ -109,7 +130,7 @@ export function CartDrawer() {
                             <button
                               onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
                               className="w-11 h-11 rounded-full bg-background border border-border flex items-center justify-center hover:border-brand-terracotta transition-colors"
-                              aria-label={`Decrease quantity for ${item.product.name}`}
+                              aria-label={`${isRTL ? "تقليل الكمية لـ" : "Decrease quantity for"} ${isRTL && item.product.nameAr ? item.product.nameAr : item.product.name}`}
                             >
                               <Minus size={13} className="text-foreground" />
                             </button>
@@ -119,7 +140,7 @@ export function CartDrawer() {
                             <button
                               onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
                               className="w-11 h-11 rounded-full bg-background border border-border flex items-center justify-center hover:border-brand-terracotta transition-colors"
-                              aria-label={`Increase quantity for ${item.product.name}`}
+                              aria-label={`${isRTL ? "زيادة الكمية لـ" : "Increase quantity for"} ${isRTL && item.product.nameAr ? item.product.nameAr : item.product.name}`}
                             >
                               <Plus size={13} className="text-foreground" />
                             </button>
@@ -129,14 +150,14 @@ export function CartDrawer() {
                       <div className="w-16 h-16 rounded-xl overflow-hidden product-media-surface flex-shrink-0 flex items-center justify-center p-1">
                         <img
                           src={item.product.image}
-                          alt={item.product.name}
+                          alt={isRTL && item.product.nameAr ? item.product.nameAr : item.product.name}
                           className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal"
                         />
                       </div>
                       <button
                         onClick={() => removeFromCart(item.product.id)}
                         className="self-start text-muted-foreground hover:text-destructive transition-colors p-2 mt-0.5"
-                        aria-label={`Remove ${item.product.name} from cart`}
+                        aria-label={`${isRTL ? "إزالة" : "Remove"} ${isRTL && item.product.nameAr ? item.product.nameAr : item.product.name} ${isRTL ? "من العربة" : "from cart"}`}
                       >
                         <Trash2 size={14} />
                       </button>

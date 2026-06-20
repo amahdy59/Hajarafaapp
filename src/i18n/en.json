@@ -269,5 +269,9 @@
   "benefit.Hand-shaped": "Hand-shaped",
   "benefit.Hypoallergenic": "Hypoallergenic",
   "benefit.Light scent": "Light scent",
-  "benefit.Pediatrician-approved formula": "Pediatrician-approved formula"
+  "benefit.Pediatrician-approved formula": "Pediatrician-approved formula",
+  "andUp": " & up",
+  "sortBy": "Sort By",
+  "searchProducts": "Search products...",
+  "add": "Add"
 }

@@ -9,6 +9,40 @@ import { ProductCard } from "../components/ProductCard";
 import { Button } from "../components/ui/Button";
 import { DELIVERY_NOTICE } from "../config/contact";
 
+const getLocalizedOrigin = (origin: string, isRTL: boolean) => {
+  if (!isRTL) return origin;
+  switch (origin.toLowerCase().trim()) {
+    case "egypt": return "مصر";
+    case "saudi arabia": return "السعودية";
+    case "turkey": return "تركيا";
+    case "yemen": return "اليمن";
+    case "usa": return "أمريكا";
+    case "california": return "كاليفورنيا";
+    default: return origin;
+  }
+};
+
+const getLocalizedWeight = (weight: string, isRTL: boolean) => {
+  if (!isRTL) return weight;
+  
+  const toArabicDigits = (str: string) => {
+    const englishDigits = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+    const arabicDigits = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+    return str.split("").map(char => {
+      const idx = englishDigits.indexOf(char);
+      return idx !== -1 ? arabicDigits[idx] : char;
+    }).join("");
+  };
+
+  let localized = weight;
+  localized = localized.replace(/\bg\b/gi, "جم");
+  localized = localized.replace(/\bml\b/gi, "مل");
+  localized = localized.replace(/\bl\b/gi, "لتر");
+  localized = localized.replace(/Pack of (\d+)/gi, (_, num) => `عبوة من ${num}`);
+  
+  return toArabicDigits(localized);
+};
+
 
 const SHIPPING_THRESHOLD = 500;
 const SHIPPING_COST = 49;
@@ -104,11 +138,11 @@ export function Cart() {
                         <div className="flex-1 min-w-0">
                           <Link to={`/products/${item.product.id}`}>
                             <h3 className="text-foreground line-clamp-2 hover:text-brand-terracotta transition-colors" style={{ fontSize: "0.9rem" }}>
-                              {item.product.name}
+                              {isRTL && item.product.nameAr ? item.product.nameAr : item.product.name}
                             </h3>
                           </Link>
                           <p className="text-muted-foreground mt-0.5" style={{ fontSize: "0.78rem" }}>
-                            {item.product.weight} · {item.product.origin}
+                            {getLocalizedWeight(item.product.weight, isRTL)} · {getLocalizedOrigin(item.product.origin, isRTL)}
                           </p>
                         </div>
                         <button
@@ -124,7 +158,7 @@ export function Cart() {
                           <button
                             onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
                             className="w-11 h-11 flex items-center justify-center hover:bg-muted transition-colors text-foreground"
-                            aria-label={`Decrease quantity for ${item.product.name}`}
+                            aria-label={`${isRTL ? "تقليل الكمية لـ" : "Decrease quantity for"} ${isRTL && item.product.nameAr ? item.product.nameAr : item.product.name}`}
                           >
                             <Minus size={13} />
                           </button>
@@ -132,7 +166,7 @@ export function Cart() {
                           <button
                             onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
                             className="w-11 h-11 flex items-center justify-center hover:bg-muted transition-colors text-foreground"
-                            aria-label={`Increase quantity for ${item.product.name}`}
+                            aria-label={`${isRTL ? "زيادة الكمية لـ" : "Increase quantity for"} ${isRTL && item.product.nameAr ? item.product.nameAr : item.product.name}`}
                           >
                             <Plus size={13} />
                           </button>
@@ -150,7 +184,7 @@ export function Cart() {
                       </div>
                     </div>
                     <Link to={`/products/${item.product.id}`} className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden product-media-surface flex-shrink-0 flex items-center justify-center p-2">
-                      <img src={item.product.image} alt={item.product.name} className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal" />
+                      <img src={item.product.image} alt={isRTL && item.product.nameAr ? item.product.nameAr : item.product.name} className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal" />
                     </Link>
                   </motion.div>
                 ))}

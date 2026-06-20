@@ -269,5 +269,9 @@
   "benefit.Hand-shaped": "مشكل يدوياً",
   "benefit.Hypoallergenic": "مضاد للحساسية",
   "benefit.Light scent": "رائحة خفيفة",
-  "benefit.Pediatrician-approved formula": "تركيبة معتمدة من أطباء الأطفال"
+  "benefit.Pediatrician-approved formula": "تركيبة معتمدة من أطباء الأطفال",
+  "andUp": " وأكثر",
+  "sortBy": "ترتيب حسب",
+  "searchProducts": "بحث عن منتج...",
+  "add": "أضف"
 }

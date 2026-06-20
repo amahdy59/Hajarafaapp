@@ -13,10 +13,40 @@ import { motion } from "motion/react";
 import { Button } from "../components/ui/Button";
 
 
-const mockReviews = [
-  { id: 1, name: "Sarah M.", rating: 5, date: "April 2025", verified: true, review: "Absolutely love this product! The quality is exceptional and the results speak for themselves.", helpful: 24 },
-  { id: 2, name: "Ahmed K.", rating: 5, date: "March 2025", verified: true, review: "Authentic and pure. You can really tell the difference in quality. Fast delivery too!", helpful: 18 },
-  { id: 3, name: "Emma L.", rating: 4, date: "March 2025", verified: true, review: "Great product overall. Will definitely reorder.", helpful: 12 },
+const getLocalizedReviews = (isRTL: boolean) => [
+  {
+    id: 1,
+    name: isRTL ? "سارة م." : "Sarah M.",
+    rating: 5,
+    date: isRTL ? "أبريل ٢٠٢٥" : "April 2025",
+    verified: true,
+    review: isRTL
+      ? "أحببت هذا المنتج تماماً! الجودة استثنائية والنتائج تتحدث عن نفسها."
+      : "Absolutely love this product! The quality is exceptional and the results speak for themselves.",
+    helpful: 24
+  },
+  {
+    id: 2,
+    name: isRTL ? "أحمد ك." : "Ahmed K.",
+    rating: 5,
+    date: isRTL ? "مارس ٢٠٢٥" : "March 2025",
+    verified: true,
+    review: isRTL
+      ? "أصلي ونقي. يمكنك حقاً معرفة الفرق في الجودة. وتوصيل سريع أيضاً!"
+      : "Authentic and pure. You can really tell the difference in quality. Fast delivery too!",
+    helpful: 18
+  },
+  {
+    id: 3,
+    name: isRTL ? "إيما ل." : "Emma L.",
+    rating: 4,
+    date: isRTL ? "مارس ٢٠٢٥" : "March 2025",
+    verified: true,
+    review: isRTL
+      ? "منتج رائع بشكل عام. سأقوم بإعادة الطلب بالتأكيد."
+      : "Great product overall. Will definitely reorder.",
+    helpful: 12
+  },
 ];
 
 const getLocalizedOrigin = (origin: string, isRTL: boolean) => {
@@ -192,7 +222,7 @@ export function ProductDetail() {
             >
               <img
                 src={product.images[activeImage] || product.image}
-                alt={product.name}
+                alt={isRTL && product.nameAr ? product.nameAr : product.name}
                 className="w-full h-full object-contain p-3 sm:p-6 mix-blend-multiply dark:mix-blend-normal"
               />
               {product.discount && (
@@ -285,7 +315,7 @@ export function ProductDetail() {
                   <button
                     onClick={() => setQuantity(q => Math.max(1, q - 1))}
                     className="flex h-11 w-11 items-center justify-center rounded-lg transition-colors hover:bg-muted"
-                    aria-label="Decrease quantity"
+                    aria-label={isRTL ? "تقليل الكمية" : "Decrease quantity"}
                   >
                     <Minus size={14} className="text-foreground" />
                   </button>
@@ -293,7 +323,7 @@ export function ProductDetail() {
                   <button
                     onClick={() => setQuantity(q => q + 1)}
                     className="flex h-11 w-11 items-center justify-center rounded-lg transition-colors hover:bg-muted"
-                    aria-label="Increase quantity"
+                    aria-label={isRTL ? "زيادة الكمية" : "Increase quantity"}
                   >
                     <Plus size={14} className="text-foreground" />
                   </button>
@@ -408,7 +438,7 @@ export function ProductDetail() {
           <div className="p-6">
             {activeTab === "description" && (
               <div>
-                <p className="text-muted-foreground leading-relaxed mb-4" style={{ fontSize: "0.9rem" }}>{product.description}</p>
+                <p className="text-muted-foreground leading-relaxed mb-4" style={{ fontSize: "0.9rem" }}>{isRTL && product.descriptionAr ? product.descriptionAr : product.description}</p>
                 <div className="grid grid-cols-2 gap-4" style={{ fontSize: "0.875rem" }}>
                   {[
                     { label: t.weight, value: getLocalizedWeight(product.weight, isRTL) },
@@ -427,7 +457,7 @@ export function ProductDetail() {
             {activeTab === "usage" && (
               <div>
                 <h4 className="text-foreground mb-3">{t.howToUse}</h4>
-                <p className="text-muted-foreground leading-relaxed" style={{ fontSize: "0.875rem" }}>{product.usage}</p>
+                <p className="text-muted-foreground leading-relaxed" style={{ fontSize: "0.875rem" }}>{isRTL && product.usageAr ? product.usageAr : product.usage}</p>
                 <div className="mt-4 bg-brand-peach border border-brand-terracotta/20 rounded-xl p-4">
                   <p className="text-brand-terracotta" style={{ fontSize: "0.8rem" }}>
                     ⚠️ {t.consultDoctor}
@@ -458,7 +488,7 @@ export function ProductDetail() {
                     })}
                   </div>
                 </div>
-                {mockReviews.map(review => (
+                {getLocalizedReviews(isRTL).map(review => (
                   <div key={review.id} className="border-b border-border pb-4">
                     <div className="flex items-start justify-between mb-2">
                       <div>
@@ -507,7 +537,7 @@ export function ProductDetail() {
             </button>
             {accordionOpen.description && (
               <div className="px-4 pb-5 border-t border-border/50 pt-4">
-                <p className="text-muted-foreground leading-relaxed mb-4 text-sm sm:text-base">{product.description}</p>
+                <p className="text-muted-foreground leading-relaxed mb-4 text-sm sm:text-base">{isRTL && product.descriptionAr ? product.descriptionAr : product.description}</p>
                  <div className="flex flex-col gap-3 text-sm sm:text-base">
                    {[
                      { label: t.weight, value: getLocalizedWeight(product.weight, isRTL) },
@@ -541,7 +571,7 @@ export function ProductDetail() {
             </button>
             {accordionOpen.usage && (
               <div className="px-4 pb-5 border-t border-border/50 pt-4">
-                <p className="text-muted-foreground leading-relaxed text-sm sm:text-base">{product.usage}</p>
+                <p className="text-muted-foreground leading-relaxed text-sm sm:text-base">{isRTL && product.usageAr ? product.usageAr : product.usage}</p>
                 <div className="mt-4 bg-brand-peach border border-brand-terracotta/20 rounded-xl p-4">
                   <p className="text-brand-terracotta text-xs sm:text-sm font-medium">
                     ⚠️ {t.consultDoctor}
@@ -590,7 +620,7 @@ export function ProductDetail() {
                     })}
                   </div>
                 </div>
-                {mockReviews.map(review => (
+                {getLocalizedReviews(isRTL).map(review => (
                   <div key={review.id} className="border-b border-border last:border-0 pb-4 last:pb-0">
                     <div className="flex items-start justify-between mb-2">
                       <div>
